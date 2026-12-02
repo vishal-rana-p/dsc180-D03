@@ -1,7 +1,14 @@
 import os, subprocess
 import xarray as xr
 
-BASE = os.path.expanduser("~/jcm/jcm_runs/reference")
+# --- shared paths (see src/paths.py) ---
+import sys as _sys
+from pathlib import Path as _Path
+_sys.path.insert(0, str(_Path(__file__).resolve().parents[1]))
+from src.paths import REPO, RUNS_ROOT, RESULTS, DATA_ROOT, jcm_bc_dir, jcm_source_dir
+from pathlib import Path
+
+BASE = str(RUNS_ROOT / "era5")
 OUT, TMP = f"{BASE}/era5_years", f"{BASE}/tmp"
 os.makedirs(OUT, exist_ok=True)
 os.makedirs(TMP, exist_ok=True)

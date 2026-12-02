@@ -12,6 +12,13 @@ from jcm.terrain import TerrainData
 from jcm.forcing import ForcingData
 from jcm.physics.speedy.speedy_coords import get_speedy_coords
 
+# --- shared paths (see src/paths.py) ---
+import sys as _sys
+from pathlib import Path as _Path
+_sys.path.insert(0, str(_Path(__file__).resolve().parents[1]))
+from src.paths import REPO, RUNS_ROOT, RESULTS, DATA_ROOT, jcm_bc_dir, jcm_source_dir
+from pathlib import Path
+
 OUT = "runs/control"
 N_YEARS = 31            # 1 spin-up + 30
 SAVE_INTERVAL = 5       # days; 73 saves per 365-day year
@@ -35,7 +42,7 @@ config = {
     "machine": "laptop (WSL2)",
     "devices": str(jax.devices()),
     "jax_version": jax.__version__,
-    "jcm_commit": subprocess.run(["git", "-C", os.path.expanduser("~/jax-gcm"),
+    "jcm_commit": subprocess.run(["git", "-C", str(jcm_source_dir()),
                                   "rev-parse", "HEAD"], capture_output=True, text=True).stdout.strip(),
     "boundary_conditions": "jcm.data.bc.t30.clim (terrain.nc, forcing.nc, align_mode=wrap_year)",
     "co2_vmr_ppmv": float(forcing.co2_vmr),

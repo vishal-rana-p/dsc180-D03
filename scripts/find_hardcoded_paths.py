@@ -2,7 +2,7 @@
 import json, re
 from pathlib import Path
 
-PAT = re.compile(r"/home/|/Users/|~/|\.\./\.\./week|week[0-9]/")
+PAT = re.compile(r"/home/|/Users/|~/|\.\./|week[0-9]/|vishal_rana|xiang_week3|/private/")
 SKIP = {"README.md", "find_hardcoded_paths.py", "add_paths_cell.py"}
 files = [p for ext in ("py", "ipynb", "yaml", "json", "md") for p in Path(".").rglob(f"*.{ext}")
          if ".git" not in p.parts and ".ipynb_checkpoints" not in p.parts and p.name not in SKIP]

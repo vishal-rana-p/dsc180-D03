@@ -13,8 +13,8 @@ the same Q-flux file. The forcing file is the packaged T30 forcing.nc plus a
 scalar `co2` variable (made by this script if missing).
 
 Usage (jcm env, from anywhere):
-    python run_abrupt_co2.py 2 --years 40      # -> /home/colecam/runs/abrupt-2xco2
-    python run_abrupt_co2.py 4 --years 60      # -> /home/colecam/runs/abrupt-4xco2
+    python scripts/run_abrupt_co2.py 2 --years 40      # -> runs/abrupt-2xco2  (or $RUNS_ROOT/abrupt-2xco2)
+    python scripts/run_abrupt_co2.py 4 --years 60      # -> runs/abrupt-4xco2
 Rerunning the same command resumes from the run's own checkpoint.
 """
 import argparse
@@ -27,10 +27,17 @@ import xarray as xr
 import jem
 from jem.configurations import load
 
-RUNS = Path("/home/colecam/runs")
+# --- shared paths (see src/paths.py) ---
+import sys as _sys
+from pathlib import Path as _Path
+_sys.path.insert(0, str(_Path(__file__).resolve().parents[1]))
+from src.paths import REPO, RUNS_ROOT, RESULTS, DATA_ROOT, jcm_bc_dir, jcm_source_dir
+from pathlib import Path
+
+RUNS = RUNS_ROOT
 CONTROL_CHECKPOINT = RUNS / "earth-qflux-v2" / "checkpoint"
 QFLUX = RUNS / "qflux_t30.nc"
-BASE_FORCING = Path("/home/colecam/jax-gcm/jcm/data/bc/t30/clim/forcing.nc")
+BASE_FORCING = jcm_bc_dir() / "forcing.nc"
 CONTROL_CO2_PPMV = 420.0      # jcm's DEFAULT_CO2_VMR_PPMV, what the control ran with
 
 parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)

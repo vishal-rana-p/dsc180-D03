@@ -22,16 +22,23 @@ import numpy as np
 import pandas as pd
 import xarray as xr
 
-RUNS = Path("/home/colecam/runs")
+# --- shared paths (see src/paths.py) ---
+import sys as _sys
+from pathlib import Path as _Path
+_sys.path.insert(0, str(_Path(__file__).resolve().parents[1]))
+from src.paths import REPO, RUNS_ROOT, RESULTS, DATA_ROOT, jcm_bc_dir, jcm_source_dir
+from pathlib import Path
+
+RUNS = RUNS_ROOT
 HERE = Path(__file__).parent
 CONTROL = xr.open_dataset(HERE / "data" / "control_summary.nc")
 BASE_YEARS = slice(2010, 2029)      # equilibrated control
 EQ_YEARS = 10                       # "equilibrium" = mean of each run's last 10 years
 
 # Week-4 fixed-SST ERF (W m-2), for comparison with the Gregory intercept.
-# 2x: Coleman's ~/DSC180A/runs/co2x2 minus runs/control, 16 years year-matched
+# 2x: Coleman's control and 2xCO2 runs (runs/control, runs/co2x2), 16 years year-matched
 #     (7.09 +/- 0.04; same packaged T30 boundary files as this control).
-#     Vishal's speedy-t31 runs (week4/vishalrana/w4_task6-2.ipynb, cell 13) give 7.10 +/- 0.05.
+#     Vishal's speedy-t31 runs (notebooks/02_speedy_evaluation/erf_co2_task6.ipynb, cell 13) give 7.10 +/- 0.05.
 # 4x: Vishal's run only, 10.39 +/- 0.06.
 WEEK4_ERF = {2: 7.09, 4: 10.39}
 

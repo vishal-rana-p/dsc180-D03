@@ -22,9 +22,16 @@ import glob
 import numpy as np
 import xarray as xr
 
-RUN = "/home/colecam/runs/earth-relax"
-OUT = "/home/colecam/runs/qflux_t30.nc"
-BC = "/home/colecam/jax-gcm/jcm/data/bc/t30/clim/"
+# --- shared paths (see src/paths.py) ---
+import sys as _sys
+from pathlib import Path as _Path
+_sys.path.insert(0, str(_Path(__file__).resolve().parents[1]))
+from src.paths import REPO, RUNS_ROOT, RESULTS, DATA_ROOT, jcm_bc_dir, jcm_source_dir
+from pathlib import Path
+
+RUN = str(RUNS_ROOT / "earth-relax")
+OUT = str(REPO / "data" / "slab_ocean" / "qflux_t30.nc")
+BC = str(jcm_bc_dir()) + "/"
 
 RHO, CP = 1025.0, 3985.0      # jem.constants ocean_density, ocean_specific_heat_capacity
 TAU = 30 * 86400.0            # earth-slab's relaxation_time (s)

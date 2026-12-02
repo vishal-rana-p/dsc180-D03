@@ -17,7 +17,7 @@ A 30-year coupled control in JEM (`climate-analytics-lab/jax-esm`): the same SPE
 | `abrupt_summary.nc` | **Steps 4–6.** For `control` (years 2010–2029), `2xCO2` (40 yr, 840 ppmv) and `4xCO2` (60 yr, 1680 ppmv): global annual means of `tas`, `toa_net`, `sfc_net` (surface net heat flux, positive into the surface) and `pr`, indexed by `year_<run>` = years since the CO₂ jump; and monthly maps (`*_eqclim_<run>`) of `tas`, `pr`, `toa_net` and `sst` averaged over each run's last 10 years. Equilibrium ΔT/ΔP maps = annual mean of the run's map minus the control's. |
 | `abrupt_annual.csv` | The same global annual means as a table (`run, year, tas, toa_net, sfc_net, pr`). |
 
-Raw abrupt-run output (2.4 and 3.6 GB) is at `~/runs/abrupt-2xco2/` and `~/runs/abrupt-4xco2/` on Coleman's machine. Raw control output (1.7 GB, 30-day means of every variable) is on Coleman's machine at `~/runs/earth-qflux-v2/`; ask if you need something that isn't in the summary.
+Raw abrupt-run output (2.4 and 3.6 GB) is written to `runs/abrupt-2xco2/` and `runs/abrupt-4xco2/` (or `$RUNS_ROOT/...`) and is not in git; regenerate it with `scripts/run_abrupt_co2.py`. Raw control output (1.7 GB, 30-day means of every variable) is written to `runs/earth-qflux-v2/` and is not in git.
 
 ## Scripts
 - `make_qflux.py`: derives the Q-flux from a 10-year relaxed-slab spin-up.
@@ -46,7 +46,7 @@ What this means for the next steps:
 - **Warming patterns:** land warms *less* than ocean here. In NorESM2 and in observations, land warms about 1.5× more. Expect disagreement over continents: that mismatch is an artifact of this setup, not physics.
 - **The real fix:** rerun with a longer `tdland`, e.g. SPEEDY's 40 days, the jem default. The config comment warns that the land then runs too hot and too cold at T30, so the control would also have to be redone. We did not do this.
 
-The paths at the top of each script point to `/home/colecam/...`; change them for your machine. You need JEM installed (`pip install -e jax-esm`) next to your jax-gcm checkout.
+All scripts take their paths from `src/paths.py` and are run from the repo root (e.g. `python scripts/check_drift.py`): raw runs go to `runs/` (override with `RUNS_ROOT=/path`), summaries to `data/slab_ocean/`, figures to `results/03_slab_ocean_sensitivity/`. You need JEM installed (`pip install -e jax-esm`) next to your jax-gcm checkout.
 
 ## Pitfalls we hit (please read)
 1. **Don't branch with `coupled_run.initial_condition=` on the command line.** JEM restores every value in the checkpoint, including the atmosphere's CO₂, so a 2×CO₂ forcing file is silently ignored and the run uses 420 ppmv. `run_abrupt_co2.py` loads the checkpoint and swaps in the new CO₂ value itself. To confirm which CO₂ a run used, check `mod_radcon.ablco2` in the `atm` output: 6.0 at 420 ppmv, 12.0 at 2×, 24.0 at 4×.

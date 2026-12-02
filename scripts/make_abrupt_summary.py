@@ -20,7 +20,14 @@ import numpy as np
 import pandas as pd
 import xarray as xr
 
-RUNS = Path("/home/colecam/runs")
+# --- shared paths (see src/paths.py) ---
+import sys as _sys
+from pathlib import Path as _Path
+_sys.path.insert(0, str(_Path(__file__).resolve().parents[1]))
+from src.paths import REPO, RUNS_ROOT, RESULTS, DATA_ROOT, jcm_bc_dir, jcm_source_dir
+from pathlib import Path
+
+RUNS = RUNS_ROOT
 OUT = Path(__file__).parent / "data"
 EQ_YEARS = 10          # equilibrium = mean of each run's last 10 years
 

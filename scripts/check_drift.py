@@ -18,8 +18,15 @@ import matplotlib.pyplot as plt
 import numpy as np
 import xarray as xr
 
-RUN = "/home/colecam/runs/earth-qflux-v2"
-BC = "/home/colecam/jax-gcm/jcm/data/bc/t30/clim/"
+# --- shared paths (see src/paths.py) ---
+import sys as _sys
+from pathlib import Path as _Path
+_sys.path.insert(0, str(_Path(__file__).resolve().parents[1]))
+from src.paths import REPO, RUNS_ROOT, RESULTS, DATA_ROOT, jcm_bc_dir, jcm_source_dir
+from pathlib import Path
+
+RUN = str(RUNS_ROOT / "earth-qflux-v2")
+BC = str(jcm_bc_dir()) + "/"
 HERE = Path(__file__).parent
 T_FREEZE = 271.35
 TREND_YEARS = 20          # trend fitted over the last 20 complete years
