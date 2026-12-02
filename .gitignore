@@ -1,1 +1,8 @@
 .DS_Store
+.DS_Store
+.ipynb_checkpoints/
+*.msgpack
+jem_runs/
+data/*
+!data/README.md
+!data/slab_ocean/
