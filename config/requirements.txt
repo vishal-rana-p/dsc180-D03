@@ -1,0 +1,37 @@
+# Python 3.11. Installs into whatever environment is currently active:
+#   pip install -r requirements.txt
+# GPU machines (DSMLP, NRP): afterwards run  pip install "jax[cuda12]==0.10.2"
+
+# data and analysis
+numpy==2.4.2
+pandas==3.0.6
+scipy==1.17.1
+xarray==2026.9.0
+netCDF4==1.7.4
+dask==2026.8.0
+zarr
+intake-esm==2025.12.12
+gcsfs
+eofs
+
+# plotting
+matplotlib==3.10.9
+Cartopy==0.26.0
+
+# ML
+scikit-learn==1.9.1
+tensorflow==2.21.0
+jax==0.10.2
+jaxlib==0.10.2
+optax==0.2.8
+flax==0.12.8
+
+# notebooks
+jupyterlab
+ipykernel
+nbconvert
+papermill
+
+# SPEEDY in JAX (JAX-GCM) and JAX-ESM, pinned to the commits we used
+git+https://github.com/climate-analytics-lab/jax-gcm.git@f378069090b127badbb158b06e2767f3be8f436c
+git+https://github.com/climate-analytics-lab/jax-esm.git@2ae7a1be6c4523785b4c7fb04f7cf20dfff84d35

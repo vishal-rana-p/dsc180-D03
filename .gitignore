@@ -1,9 +1,24 @@
+# OS / editors
 .DS_Store
-.DS_Store
+.vscode/
+.idea/
+
+# Python
+__pycache__/
+*.pyc
+*.egg-info/
+.venv/
+venv/
+
+# Jupyter
 .ipynb_checkpoints/
-*.msgpack
-jem_runs/
-data/*
-!data/README.md
-!data/slab_ocean/
+
+# Large data and model output (see data/README.md for how to get or regenerate them)
 runs/
+jem_runs/
+outputs/
+*.msgpack
+
+# Credentials
+.env
+*.kubeconfig
