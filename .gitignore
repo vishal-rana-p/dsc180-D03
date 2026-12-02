@@ -6,3 +6,4 @@ jem_runs/
 data/*
 !data/README.md
 !data/slab_ocean/
+runs/

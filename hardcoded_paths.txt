@@ -1,0 +1,106 @@
+
+config/nrp/job_asia_gradients.yaml
+     line 15: - {name: OUT_DIR,      value: /data/week8/results}
+
+docs/slab_ocean_runs.md
+     line 20: Raw abrupt-run output (2.4 and 3.6 GB) is at `~/runs/abrupt-2xco2/` and `~/runs/abrupt-4xco2/` on Coleman's machine. Raw control output (1.7 GB, 30-da
+     line 49: The paths at the top of each script point to `/home/colecam/...`; change them for your machine. You need JEM installed (`pip install -e jax-esm`) next
+
+notebooks/01_climatebench_baselines/cnn_lstm.ipynb
+      cell 2: data_path = os.path.expanduser('~/climatebench/data/')
+     cell 14: results_dir = os.path.expanduser('~/climatebench/xiang_week3/cnn_results/')
+
+notebooks/01_climatebench_baselines/pattern_scaling.ipynb
+      cell 5: DATA_PATH = Path("/home/vpaidi/private/Dsc-180/")
+
+notebooks/01_climatebench_baselines/random_forest.ipynb
+      cell 2: output_dir = os.path.expanduser('~/climatebench/xiang_week3/rf_results')
+      cell 8: data_path = os.path.expanduser('~/climatebench/data/')
+     cell 26: results_dir = os.path.expanduser("~/climatebench/xiang_week3/rf_results")
+
+notebooks/01_climatebench_baselines/rf_cnnlstm_scores.ipynb
+      cell 3: data_path = os.path.expanduser('~/climatebench/data/')
+      cell 3: rf_dir    = os.path.expanduser('~/climatebench/xiang_week3/rf_results/')
+      cell 3: cnn_dir   = os.path.expanduser('~/climatebench/xiang_week3/cnn_results/')
+      cell 3: out_dir   = os.path.expanduser('~/climatebench/xiang_week3/')
+
+notebooks/01_climatebench_baselines/scoring_all_models.ipynb
+      cell 4: DATA_PATH = Path("~/private/180A").expanduser()
+      cell 4: # repo root (this notebook lives in week3/coleman/)
+      cell 4: RF_FILE  = REPO / "week3/cheryl/rf_results/rf_predictions_ssp245.nc"
+      cell 4: CNN_DIR  = REPO / "week3/cheryl/cnn_results"
+      cell 4: GP_FILE  = REPO / "week3/jennifer/gp_results/gp_predictions_ssp245.nc"          # not saved yet
+
+notebooks/02_speedy_evaluation/evaluation_vs_era5_noresm2.ipynb
+      cell 1: REF  = "/home/c3xiang/jcm/jcm_runs/reference"
+      cell 1: CTRL = "/home/c3xiang/jcm/jcm_runs/control"
+
+notebooks/03_slab_ocean_sensitivity/aquaplanet_and_qflux.ipynb
+      cell 2: !cd ~/jax-esm && python -m jem.main +configuration=aquaplanet-slab coupled_run=short_run 2>&1 | tail -40
+      cell 3: !cd ~/jax-esm && python -m jem.main +configuration=earth-slab coupled_run=short_run 2>&1 | tail -40
+      cell 7: files = sorted(glob.glob("/home/jtc006/qflux_test/ocn*.nc"))
+      cell 8: files = sorted(glob.glob("/home/jtc006/qflux_gen/ocn-*.nc"))
+      cell 8: out_path = "/home/jtc006/qflux_generated.nc"
+      cell 9: ds = xr.open_dataset("/home/jtc006/dsc180-D03/week5/jennifer/qflux_week4.nc")
+     cell 10: files = sorted(glob.glob("/home/jtc006/qflux_validate/ocn-*.nc"))
+     cell 12: clim = xr.open_dataset("/home/jtc006/jax-gcm/jcm/data/bc/t30/clim/forcing.nc")
+     cell 14: df = pd.read_csv("/home/jtc006/dsc180-D03/week5/coleman/data/abrupt_annual.csv")
+     cell 17: ctrl = xr.open_dataset("/home/jtc006/dsc180-D03/week5/coleman/data/control_summary.nc")
+     cell 17: ab = xr.open_dataset("/home/jtc006/dsc180-D03/week5/coleman/data/abrupt_summary.nc")
+     cell 21: df = pd.read_csv("/home/jtc006/dsc180-D03/week5/coleman/data/abrupt_annual.csv")
+
+notebooks/03_slab_ocean_sensitivity/ecs_gregory_patterns.ipynb
+      cell 1: annual = pd.read_csv("/home/vpaidi/private/Dsc-180/assets_week5/abrupt_annual.csv")
+      cell 2: FOLDER = "/home/vpaidi/private/Dsc-180/assets_week5/"
+     cell 13: DATA = "/home/vpaidi/private/Dsc-180/"
+
+notebooks/05_jax_emulator/regional_warming_gradients.ipynb
+      cell 1: DATA_ROOT = os.environ.get("DATA_ROOT", os.path.expanduser("~/private/Dsc-180/"))
+      cell 1: OUT = "~/private/Dsc-180/output"
+
+notebooks/05_jax_emulator/stress_tests.ipynb
+      cell 0: We run the team's week-7 NN emulator (5-seed ensemble, `week7/cheryl/results/emulator.pkl`) on three scenarios it never saw. Each one branches from ss
+      cell 2: EMULATOR_PKL = "../../week7/cheryl/results/emulator.pkl"
+      cell 2: SSP245_INPUTS = "../../week7/jennifer/inputs_ssp245.nc"
+
+notebooks/05_jax_emulator/tcre_from_gradients.ipynb
+      cell 3: DATA_ROOT = "/home/jtc006/dsc180-D03/week7/jennifer"
+
+notebooks/05_jax_emulator/train_emulator.ipynb
+      cell 2: DATA_ROOT = os.environ.get("DATA_ROOT", os.path.expanduser("~/climatebench/data/"))
+
+notebooks/06_regional_attribution/asia_tas_pr_gradients.ipynb
+      cell 2: DATA_ROOT = os.environ.get("DATA_ROOT", os.path.expanduser("~/climatebench/data/"))
+
+notebooks/06_regional_attribution/task4_optimization.ipynb
+      cell 1: DATA_ROOT = os.environ.get("DATA_ROOT", os.path.expanduser("~/private/Dsc-180/"))
+      cell 1: OUT = "~/private/Dsc-180/output"
+
+scripts/analyze_abrupt_co2.py
+     line 25: RUNS = Path("/home/colecam/runs")
+     line 32: # 2x: Coleman's ~/DSC180A/runs/co2x2 minus runs/control, 16 years year-matched
+     line 34: #     Vishal's speedy-t31 runs (week4/vishalrana/w4_task6-2.ipynb, cell 13) give 7.10 +/- 0.05.
+
+scripts/check_drift.py
+     line 21: RUN = "/home/colecam/runs/earth-qflux-v2"
+     line 22: BC = "/home/colecam/jax-gcm/jcm/data/bc/t30/clim/"
+
+scripts/era5_fetch.py
+      line 4: BASE = os.path.expanduser("~/jcm/jcm_runs/reference")
+
+scripts/make_abrupt_summary.py
+     line 23: RUNS = Path("/home/colecam/runs")
+
+scripts/make_qflux.py
+     line 25: RUN = "/home/colecam/runs/earth-relax"
+     line 26: OUT = "/home/colecam/runs/qflux_t30.nc"
+     line 27: BC = "/home/colecam/jax-gcm/jcm/data/bc/t30/clim/"
+
+scripts/run_abrupt_co2.py
+     line 16: python run_abrupt_co2.py 2 --years 40      # -> /home/colecam/runs/abrupt-2xco2
+     line 17: python run_abrupt_co2.py 4 --years 60      # -> /home/colecam/runs/abrupt-4xco2
+     line 30: RUNS = Path("/home/colecam/runs")
+     line 33: BASE_FORCING = Path("/home/colecam/jax-gcm/jcm/data/bc/t30/clim/forcing.nc")
+
+scripts/run_speedy_control.py
+     line 38: "jcm_commit": subprocess.run(["git", "-C", os.path.expanduser("~/jax-gcm"),
