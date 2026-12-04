@@ -1,0 +1,41 @@
+# Run one notebook from this repo as a Kubernetes Job on NRP.
+# Before applying: replace <user> with your name, and set NOTEBOOK (and GPU lines) below.
+apiVersion: batch/v1
+kind: Job
+metadata:
+  name: <user>-notebook
+spec:
+  backoffLimit: 0
+  ttlSecondsAfterFinished: 86400
+  template:
+    spec:
+      restartPolicy: Never
+      containers:
+      - name: run
+        image: quay.io/jupyter/scipy-notebook:python-3.11      # Python 3.11, matching requirements.txt
+        env:
+        - {name: NOTEBOOK,  value: notebooks/05_jax_emulator/train_emulator.ipynb}
+        - {name: REPO_URL,  value: https://github.com/vishal-rana-p/dsc180-D03.git}
+        - {name: REPO_REF,  value: main}
+        - {name: DATA_ROOT, value: /data/climatebench}           # ClimateBench on the storage volume
+        command: ["bash", "-c"]
+        args:
+        - |
+          set -e
+          git clone --depth 1 --branch "$REPO_REF" "$REPO_URL" repo && cd repo
+          pip install --quiet --no-cache-dir -r config/requirements.txt
+          # GPU jobs only (uncomment, and add the nvidia.com/gpu lines below):
+          # pip install --quiet --no-cache-dir "jax[cuda12]==0.10.2"
+          python -c "import jax; print(jax.devices())"
+          name=$(basename "$NOTEBOOK" .ipynb)
+          jupyter nbconvert --to notebook --execute "$NOTEBOOK" --output "${name}_executed.ipynb" \
+            --ExecutePreprocessor.timeout=-1 --ExecutePreprocessor.kernel_name=python3
+          mkdir -p /data/results && cp -r results/. /data/results/
+          cp "$(dirname "$NOTEBOOK")/${name}_executed.ipynb" /data/results/
+        resources:
+          requests: {cpu: "6", memory: 16Gi, ephemeral-storage: 10Gi}      # GPU: add  nvidia.com/gpu: 1
+          limits:   {cpu: "6", memory: 16Gi, ephemeral-storage: 10Gi}      # GPU: add  nvidia.com/gpu: 1
+        volumeMounts: [{name: data, mountPath: /data}]
+      volumes:
+      - name: data
+        persistentVolumeClaim: {claimName: <user>-data}

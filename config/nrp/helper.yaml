@@ -1,7 +1,7 @@
 apiVersion: v1
 kind: Pod
 metadata:
-  name: cheryl-helper
+  name: <user>-helper
 spec:
   containers:
   - name: c
@@ -13,5 +13,5 @@ spec:
     volumeMounts: [{name: data, mountPath: /data}]
   volumes:
   - name: data
-    persistentVolumeClaim: {claimName: cheryl-data}
+    persistentVolumeClaim: {claimName: <user>-data}
     

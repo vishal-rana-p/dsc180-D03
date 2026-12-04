@@ -1,6 +1,6 @@
 # Emulating and Differentiating Climate Models: ClimateBench, SPEEDY and JAX
 
-**DSC 180A Capstone, Group D06** · Cheryl Xiang · Jennifer Chang · Vishal Rana · Coleman Clougherty
+**DSC 180A Capstone, Group D06** · Cheryl Xiang · Jennifer Chang · Rana Paidi · Coleman Clougherty
 
 This project asks how far fast, differentiable models can stand in for a full Earth system model. We work in three layers:
 
@@ -77,11 +77,11 @@ flowchart LR
 | Stage | Question | Uses | Produces |
 |---|---|---|---|
 | **01** ClimateBench baselines | How well do standard emulators predict 2080–2100 climate under SSP2-4.5? | ClimateBench data | `results/01_climatebench_baselines/scores_all_models.csv` |
-| **02** SPEEDY evaluation | How realistic is SPEEDY's climate, and what CO₂ forcing does it give? | ERA5, NorESM2-LM, SPEEDY runs | Climatology comparison, ERF at several CO₂ levels |
+| **02** SPEEDY evaluation | How realistic is SPEEDY's climate, and what CO₂ forcing does it give? | ERA5, NorESM2-LM, SPEEDY runs | Climatology comparison, ERF at 2× and 4×CO₂ |
 | **03** Slab-ocean sensitivity | How much does SPEEDY warm when CO₂ jumps (ECS), and where? | SPEEDY + JEM slab ocean | Q-flux, drift check, abrupt-CO₂ runs, Gregory regression, ECS |
 | **04** Differentiable GCM | Are SPEEDY's gradients usable? | SPEEDY | ∂OLR/∂SST maps, gradient vs finite-difference checks |
-| **05** JAX emulator | Can a small JAX network match the baselines, and are its gradients physical? | ClimateBench data | `emulator.pkl`, NRMSE, TCRE, stress tests |
-| **06** Regional attribution | Which emissions drive warming and heavy rain over South and Southeast Asia? | JAX emulator | Sensitivity maps, optimised CO₂ pathway |
+| **05** JAX emulator | Can a small JAX network match the baselines, and are its gradients physical? | ClimateBench data | `emulator.pkl`, NRMSE, TCRE, stress tests, optimised CO₂ pathway |
+| **06** Regional attribution | Which emissions drive temperature and rainfall over South and East Asia? | JAX emulator (+ a precipitation emulator trained here) | Sensitivity maps, `emulator_pr.pkl` |
 
 ---
 
@@ -91,12 +91,13 @@ flowchart LR
 dsc180-D03/
 ├── README.md               ← you are here
 ├── AI.md                   example prompts and how we checked AI output
+├── environment.yml         conda environment (Python 3.11, pinned packages)
 ├── config/
 │   ├── requirements.txt    pinned Python packages (incl. JAX-GCM and JAX-ESM commits)
 │   ├── pip-freeze_week4.txt  pip freeze of the environment we used in week 4
-│   ├── speedy_control.json settings recorded for the 30-year SPEEDY control run
-│   └── nrp/                Kubernetes job files we used on the NRP cluster
-├── data/                   small inputs and run summaries kept in git (≈90 MB)
+│   ├── speedy_control.json settings of the SPEEDY control run (stage 02)
+│   └── nrp/                Kubernetes files for running a notebook on the NRP cluster
+├── data/                   small inputs and run summaries kept in git (≈90 MB); see data/README.md
 │   ├── climatebench/       ClimateBench files (download script fills this; only inputs_ssp245.nc is committed)
 │   ├── speedy/             60-day SPEEDY spin-up state
 │   ├── speedy_evaluation/  ERA5, NorESM2-LM and SPEEDY climatologies on the T31 grid
@@ -105,14 +106,14 @@ dsc180-D03/
 │   ├── slab_ocean_runs.md  notes on the slab-ocean runs (read before stage 03)
 │   └── emulator_notes.md   when to trust the SPEEDY gradient vs the emulator gradient
 ├── notebooks/              analysis, one folder per stage (01 … 06)
-├── results/                saved predictions, scores, figures and trained emulators
+├── results/                saved predictions, scores, figures and trained emulators, by stage
 ├── scripts/                command-line scripts (downloads, long model runs, post-processing)
 └── src/
     ├── paths.py            shared file locations
     └── metrics.py          ClimateBench NRMSE and area-weighted global mean
 ```
 
-Not in git (see `.gitignore`): raw model output under `runs/` and credentials.
+Not in git (see `.gitignore`): raw model output under `runs/`, downloaded ClimateBench files and credentials.
 
 ---
 
@@ -147,25 +148,28 @@ We ran the SPEEDY and slab-ocean work (stages 02–04) and emulator training on 
 
 | Data | How to get it | Used in |
 |---|---|---|
-| ClimateBench training and test sets (NorESM2-LM: historical, ssp126/245/370/585, hist-GHG, hist-aer) | `python scripts/download_climatebench.py`. Downloads `train_val.tar.gz` and `test.tar.gz` from [Zenodo record 7064308](https://zenodo.org/records/7064308), checks their MD5 sums, unpacks them into `data/climatebench/` and lists any files the notebooks need that are missing. | 01, 03 (`ecs_gregory_patterns`), 05, 06 |
-| ERA5, NorESM2-LM and SPEEDY climatologies on the T31 grid | **Committed** in `data/speedy_evaluation/`. ERA5 monthly files can be fetched with `python scripts/era5_fetch.py` (from NCAR GDEX). | 02 |
-| SPEEDY 60-day spin-up | **Committed** in `data/speedy/spinup_60days.nc` | 04 |
-| Slab-ocean Q-flux, control checkpoint, control and abrupt-CO₂ summaries | **Committed** in `data/slab_ocean/` | 03 |
-| SPEEDY boundary conditions (terrain, SST climatology) | Installed with `jcm`; `src.paths.jcm_bc_dir()` finds them | 02–04 |
-| Raw SPEEDY / JEM output | Not in git. See stage 02 and 03 for what can be regenerated. | 02, 03 |
+| ClimateBench training and test sets (NorESM2-LM: historical, hist-GHG, hist-aer, ssp126/245/370/585) | `python scripts/download_climatebench.py`. Downloads `train_val.tar.gz` and `test.tar.gz` from [Zenodo record 7064308](https://zenodo.org/records/7064308), checks their MD5 sums, unpacks them into `data/climatebench/` and lists any files the notebooks need that are missing. Already have a copy? Set `DATA_ROOT=/path/to/it` instead. | 01, 03 (`ecs_gregory_patterns`), 05, 06 |
+| ERA5, NorESM2-LM and SPEEDY climatologies on the T31 grid | **Committed** in `data/speedy_evaluation/`. To rebuild: ERA5 monthly files with `python scripts/era5_fetch.py` (NCAR GDEX, into `runs/era5/`); NorESM2-LM is read from the Pangeo CMIP6 catalog; the SPEEDY climatology comes from the control run. The evaluation notebook rebuilds any file that is missing. | 02 |
+| SPEEDY 60-day spin-up | **Committed** in `data/speedy/spinup_60days.nc`. Produced by the spin-up cell of `olr_sst_sensitivity.ipynb`. | 04 |
+| Slab-ocean Q-flux, control checkpoint, control and abrupt-CO₂ summaries | **Committed** in `data/slab_ocean/`. To rebuild: `scripts/run_slab_spinup.sh`, `make_qflux.py`, `run_abrupt_co2.py`, `make_abrupt_summary.py` (order in `docs/slab_ocean_runs.md`). | 03 |
+| SPEEDY boundary conditions (terrain, SST and land climatologies) | Installed with `jcm` (JAX-GCM); `src.paths.jcm_bc_dir()` finds them. | 02–04 |
+| Trained emulators | **Committed** in `results/05_jax_emulator/emulator.pkl` and `results/06_regional_attribution/emulator_pr.pkl`. Retrained by `train_emulator.ipynb` and `asia_tas_pr_gradients.ipynb`. | 05, 06 |
+| Raw SPEEDY / JEM output (several GB, not in git) | Written to `runs/` (or `$RUNS_ROOT`): `jcm_runs/control/` (`run_speedy_control.py`), `era5/` (`era5_fetch.py`), `earth-relax/` and `earth-qflux-v2/` (`run_slab_spinup.sh`), `abrupt-2xco2/` and `abrupt-4xco2/` (`run_abrupt_co2.py`), `qflux_*/` (JEM runs in `aquaplanet_and_qflux.ipynb`). Only needed to regenerate the committed files above. | 02, 03 |
 
 ---
 
 ## 3. Where files are read and written
 
-Shared locations are defined in [`src/paths.py`](src/paths.py):
+Shared locations are defined in [`src/paths.py`](src/paths.py). The defaults are folders inside
+the repo, so they don't depend on where you start Jupyter or run a script:
 
-| Name | Default | Override with |
+| Name | Default (inside the repo) | Override with |
 |---|---|---|
 | `DATA_ROOT` | `data/climatebench/` | `export DATA_ROOT=/path/to/climatebench` |
 | `RUNS_ROOT` | `runs/` | `export RUNS_ROOT=/path/to/runs` |
 | `RESULTS` | `results/` | – |
 | `CONFIG` | `config/` | – |
+| `jcm_bc_dir()` | SPEEDY boundary conditions inside the installed `jcm` package | – |
 
 For example, if ClimateBench is already on a shared drive, skip the download and run:
 
@@ -174,7 +178,14 @@ export DATA_ROOT=/shared/climatebench
 jupyter lab
 ```
 
-The first cell of each notebook walks up from the current folder until it finds the `.git` folder, then imports these names, so it works whatever folder Jupyter was started in. The exceptions listed in [Reproducibility at a glance](#reproducibility-at-a-glance) still use relative paths in later cells.
+Set the variable in the same terminal **before** starting Jupyter (or the script); a running
+notebook won't see a change.
+
+- **Notebooks:** the first cell walks up from the current folder to the repo root, then imports these names.
+- **Scripts:** in `scripts/`, they find the repo from their own location.
+
+Either way, everything works whatever folder you start from. Clone the repo with `git`
+rather than downloading a ZIP, since the notebooks look for the `.git` folder to find the repo root.
 
 ---
 
@@ -192,28 +203,28 @@ In the tables, **Lead** is the team member who wrote the notebook or script, bas
 
 Needs: ClimateBench data.
 
-| Notebook | What it does | Lead | Status |
-|---|---|---|---|
-| `pattern_scaling.ipynb` | Pattern scaling, plus a JAX re-implementation | Vishal | ⚠️ Run All stops early; personal path in an early cell (see above) |
-| `gaussian_process.ipynb`, `gaussian_process_alt.ipynb` | Gaussian-process emulator, predictive variance maps | Jennifer | ⚠️ Relative `data/` paths (see above) |
-| `random_forest.ipynb` | Random forest with randomized hyperparameter search | Cheryl | Uses `src/paths.py` |
-| `cnn_lstm.ipynb` | CNN-LSTM, trained with 5 random seeds | Cheryl | Uses `src/paths.py` |
-| `rf_cnnlstm_scores.ipynb` | NRMSE for the random forest and CNN-LSTM | Cheryl | Uses `src/paths.py` |
-| `scoring_all_models.ipynb` | Leaderboard and difference maps for all models | Coleman | Reads model predictions from `results/`; writes its CSV and figure to the current folder |
+| Notebook | What it does | Lead |
+|---|---|---|
+| `pattern_scaling.ipynb` | Pattern scaling, plus a JAX re-implementation | Rana |
+| `gaussian_process.ipynb`, `gaussian_process_alt.ipynb` | Gaussian-process emulator, predictive variance maps | Jennifer |
+| `random_forest.ipynb` | Random forest with randomized hyperparameter search | Cheryl |
+| `cnn_lstm.ipynb` | CNN-LSTM, trained with 5 random seeds | Cheryl |
+| `rf_cnnlstm_scores.ipynb` | NRMSE for the random forest and CNN-LSTM | Cheryl |
+| `scoring_all_models.ipynb` | Leaderboard and difference maps for all models | Coleman |
 
 `scoring_all_models.ipynb` reads the other models' saved predictions from `results/01_climatebench_baselines/` and the SSP2-4.5 truth from ClimateBench, so it does not require rerunning the other notebooks.
 The metric is in [`src/metrics.py`](src/metrics.py): spatial, global and total NRMSE over 2080–2100 against the SSP2-4.5 ensemble mean, cos-latitude weighted.
 
 ### Stage 02: SPEEDY evaluation and CO₂ forcing
 
-| Notebook / script | What it does | Lead | Status |
-|---|---|---|---|
-| `erf_co2.ipynb` | First SPEEDY runs, a forward-mode (JVP) gradient, and compile and throughput timing on CPU and GPU | Vishal | Runs SPEEDY itself; needs internet on first use |
-| `erf_co2_task6.ipynb` | Effective radiative forcing at several CO₂ levels (1-year spin-up, then 5-year runs), compared with Myhre et al. (1998) and NorESM2; fast surface response to 4×CO₂ | Vishal | Runs SPEEDY itself; caches runs in `output/erf/` in the current folder |
-| `evaluation_vs_era5_noresm2.ipynb` | SPEEDY control climate vs ERA5 and NorESM2-LM: maps, zonal means, TOA budget | Cheryl | ⚠️ Needs raw control output not produced by any script here (see above) |
-| `scripts/run_speedy_control.py` | 30-year SPEEDY control (1 year spin-up + 30) with fixed SST | Coleman | Writes `runs/control/` relative to the current folder; run from the repo root |
-| `scripts/month_average.py` | Monthly means of a run | Coleman | `python scripts/month_average.py runs/control` |
-| `scripts/control_sigma.py` | Year-to-year noise of TOA net flux, and how many years an ERF estimate needs | Coleman | Reads `control.log` (see below) |
+| Notebook / script | What it does | Lead |
+|---|---|---|
+| `erf_co2.ipynb` | First SPEEDY runs, a forward-mode (JVP) gradient, and compile and throughput timing on CPU and GPU | Vishal |
+| `erf_co2_task6.ipynb` | Effective radiative forcing at several CO₂ levels (1-year spin-up, then 5-year runs), compared with Myhre et al. (1998) and NorESM2; fast surface response to 4×CO₂ | Vishal |
+| `evaluation_vs_era5_noresm2.ipynb` | SPEEDY control climate vs ERA5 and NorESM2-LM: maps, zonal means, TOA budget | Cheryl |
+| `scripts/run_speedy_control.py` | 30-year SPEEDY control (1 year spin-up + 30) with fixed SST | Coleman |
+| `scripts/month_average.py` | Monthly means of a run | Coleman |
+| `scripts/control_sigma.py` | Year-to-year noise of TOA net flux, and how many years an ERF estimate needs | Coleman |
 
 `control_sigma.py` reads per-year timings from a `control.log` file in the current folder. `run_speedy_control.py` prints those lines but does not save them, so capture its output:
 
@@ -241,15 +252,15 @@ Read [`docs/slab_ocean_runs.md`](docs/slab_ocean_runs.md) for the setup, results
 6. `python scripts/make_abrupt_summary.py`: condenses the raw output into `abrupt_summary.nc` and `abrupt_annual.csv`.
 7. `python scripts/analyze_abrupt_co2.py`: time series, Gregory regression, ECS.
 
-| Notebook / script | What it does | Lead | Status |
-|---|---|---|---|
-| `aquaplanet_and_qflux.ipynb` | First coupled runs (aquaplanet and Earth-like), a first Q-flux and validation run, Gregory regression and ECS from `abrupt_annual.csv` | Jennifer | ⚠️ Launches JEM and needs earlier run output in `runs/` (see above). Later sections only read `data/slab_ocean/`. |
-| `ecs_gregory_patterns.ipynb` | ECS two ways, compared with NorESM2-LM and IPCC AR6; warming patterns vs NorESM2 | Vishal | Uses `src/paths.py` and committed data |
-| `scripts/make_qflux.py` | Q-flux from the relaxed-slab spin-up | Coleman | Needs `runs/earth-relax/` |
-| `scripts/check_drift.py` | Control drift: yearly table, time series and map | Coleman | Needs `runs/earth-qflux-v2/`; writes into `scripts/` |
-| `scripts/run_abrupt_co2.py` | Abrupt N×CO₂ run branched from the control | Coleman | Needs `runs/earth-qflux-v2/checkpoint` and `runs/qflux_t30.nc` |
-| `scripts/make_abrupt_summary.py` | Summaries of the abrupt runs | Coleman | Writes into `scripts/data/` |
-| `scripts/analyze_abrupt_co2.py` | Gregory regression and ECS | Coleman | ⚠️ Looks for `scripts/data/control_summary.nc` |
+| Notebook / script | What it does | Lead |
+|---|---|---|
+| `aquaplanet_and_qflux.ipynb` | First coupled runs (aquaplanet and Earth-like), a first Q-flux and validation run, Gregory regression and ECS from `abrupt_annual.csv` | Jennifer |
+| `ecs_gregory_patterns.ipynb` | ECS two ways, compared with NorESM2-LM and IPCC AR6; warming patterns vs NorESM2 | Rana |
+| `scripts/make_qflux.py` | Q-flux from the relaxed-slab spin-up | Coleman |
+| `scripts/check_drift.py` | Control drift: yearly table, time series and map | Coleman |
+| `scripts/run_abrupt_co2.py` | Abrupt N×CO₂ run branched from the control | Coleman |
+| `scripts/make_abrupt_summary.py` | Summaries of the abrupt runs | Coleman |
+| `scripts/analyze_abrupt_co2.py` | Gregory regression and ECS | Coleman |
 
 Committed outputs: `data/slab_ocean/` and `results/03_slab_ocean_sensitivity/`.
 
@@ -259,20 +270,20 @@ These notebooks run SPEEDY themselves using the boundary files installed with `j
 
 | Notebook | What it does | Lead | Status |
 |---|---|---|---|
-| `olr_sst_sensitivity.ipynb` | 60-day spin-up, then the gradient of global-mean OLR with respect to SST, checked against finite differences | Jennifer | Runs SPEEDY; saves `spinup_60days.nc` to the current folder |
-| `parameter_sensitivity.ipynb.ipynb` | Forward- and reverse-mode sensitivity of land evaporation to soil moisture and atmospheric warming | Vishal | Runs SPEEDY |
-| `smoothing_switches.ipynb` | Smoothing the model's on/off switches to make gradients usable | Coleman | Uses the committed `data/speedy/spinup_60days.nc` if present |
+| `olr_sst_sensitivity.ipynb` | 60-day spin-up, then the gradient of global-mean OLR with respect to SST, checked against finite differences | Jennifer |
+| `parameter_sensitivity.ipynb.ipynb` | Forward- and reverse-mode sensitivity of land evaporation to soil moisture and atmospheric warming | Vishal |
+| `smoothing_switches.ipynb` | Smoothing the model's on/off switches to make gradients usable | Coleman |
 
 ### Stage 05: JAX neural-network emulator
 
 Needs: ClimateBench data. A trained emulator is committed at `results/05_jax_emulator/emulator.pkl`. `tcre_from_gradients.ipynb` and `stress_tests.ipynb` load that file, so they can run without retraining.
 
-| Notebook | What it does | Lead | Status |
-|---|---|---|---|
-| `train_emulator.ipynb` | Trains a 5-seed ensemble on 6 scenarios; scores it on SSP2-4.5; saves `emulator.pkl` | Cheryl | Uses `src/paths.py` (output folder can be set with `OUT_DIR`) |
-| `tcre_from_gradients.ipynb` | Warming per 1000 GtCO₂ (TCRE) from the emulator's gradient, compared with IPCC | Jennifer | Uses `src/paths.py` |
-| `regional_warming_gradients.ipynb` | Trains its own copy of the emulator, then the gradients of 2100 warming with respect to the inputs, globally and over South and Southeast Asia | Vishal | Uses `src/paths.py`; writes to `results/05_jax_emulator/regional_warming/` |
-| `stress_tests.ipynb` | Runs the emulator on three scenarios outside its training range | Coleman | Uses `src/paths.py`; saves figures to the current folder |
+| Notebook | What it does | Lead |
+|---|---|---|
+| `train_emulator.ipynb` | Trains a 5-seed ensemble on 6 scenarios; scores it on SSP2-4.5; saves `emulator.pkl` | Cheryl |
+| `tcre_from_gradients.ipynb` | Warming per 1000 GtCO₂ (TCRE) from the emulator's gradient, compared with IPCC | Jennifer |
+| `regional_warming_gradients.ipynb` | Trains its own copy of the emulator, then the gradients of 2100 warming with respect to the inputs, globally and over South and Southeast Asia | Vishal |
+| `stress_tests.ipynb` | Runs the emulator on three scenarios outside its training range | Coleman |
 
 When to trust these gradients, and when not: [`docs/emulator_notes.md`](docs/emulator_notes.md).
 
@@ -280,20 +291,31 @@ When to trust these gradients, and when not: [`docs/emulator_notes.md`](docs/emu
 
 Needs: ClimateBench data.
 
-| Notebook | What it does | Lead | Status |
-|---|---|---|---|
-| `asia_tas_pr_gradients.ipynb` | Which emissions (CO₂, CH₄, SO₂, BC), and from where, drive warming and heavy rain (`pr90`) over South and Southeast Asia | Cheryl | Uses `src/paths.py` (`OUT_DIR`, `TAS_EMULATOR` can be overridden) |
-| `optimize_co2_pathway_2K.ipynb.ipynb` | Trains its own copy of the emulator, then finds the smallest change to SSP2-4.5 CO₂ that keeps 2081–2100 warming below 2 K, with checks on whether the result leaves the training range | Vishal | Uses `src/paths.py`; writes to `results/06_regional_attribution/task4/` |
+| Notebook | What it does | Lead |
+|---|---|---|
+| `asia_tas_pr_gradients.ipynb` | Which emissions (CO₂, CH₄, SO₂, BC), and from where, drive warming and heavy rain (`pr90`) over South and Southeast Asia | Cheryl |
+| `optimize_co2_pathway_2K.ipynb.ipynb` | Trains its own copy of the emulator, then finds the smallest change to SSP2-4.5 CO₂ that keeps 2081–2100 warming below 2 K, with checks on whether the result leaves the training range | Vishal |
 
 Committed outputs: `results/06_regional_attribution/`.
 
 ---
 
-## 5. NRP cluster job files
+## 5. Running on the NRP cluster
 
-Some long jobs ran on the [National Research Platform](https://nrp.ai/). The Kubernetes files we used are in [`config/nrp/`](config/nrp/): a 20 GiB storage volume (`pvc.yaml`), a helper pod for copying files onto it (`helper.yaml`), a GPU job that trained the emulator (`job_train_emulator.yaml`) and a CPU job for the Asia gradients (`job_asia_gradients.yaml`).
+Long jobs can run on the [National Research Platform](https://nrp.ai/) with the files in
+[`config/nrp/`](config/nrp/). Replace `<user>` with your name in each file first.
 
-They are a record of how we ran these jobs and **will not work unchanged**. They predate the restructure: `job_train_emulator.yaml` runs the old notebook name `week7_jax_emulator.ipynb`, and both jobs run notebooks from `/data/work`, outside a git clone, where the notebooks' first cell cannot find the repo root. They also install packages directly instead of from `requirements.txt`. The resource and volume names contain `cheryl` and would need to be changed for another user.
+1. Create a 20 GiB storage volume once: `kubectl apply -f config/nrp/pvc.yaml`
+2. Put ClimateBench on it: start the helper pod (`config/nrp/helper.yaml`) and either copy your
+   copy in with `kubectl cp` or download it there with `scripts/download_climatebench.py`
+   (with `DATA_ROOT=/data/climatebench`).
+3. Set `NOTEBOOK` in `config/nrp/job_notebook.yaml` and submit: `kubectl apply -f config/nrp/job_notebook.yaml`.
+   The job clones this repo, installs `config/requirements.txt`, runs the notebook and copies
+   `results/` and the executed notebook to `/data/results/` on the volume.
+4. Copy the results back through the helper pod (`kubectl cp ...:/data/results ./results_nrp`).
+
+For a GPU job, uncomment the `jax[cuda12]` line and add `nvidia.com/gpu: 1` to the resources.
+NRP rules: never run `sleep` in a Job, and keep limits within about 20% of requests.
 
 ---
 
@@ -316,16 +338,12 @@ They are a record of how we ran these jobs and **will not work unchanged**. They
 |---|---|---|
 | **Cheryl Xiang** | [@cheryl-xiang](https://github.com/cheryl-xiang) | Random forest and CNN-LSTM baselines; SPEEDY vs ERA5/NorESM2 evaluation and ERA5 download; JAX emulator training; Asia attribution; NRP jobs; repository restructure and data download script |
 | **Jennifer Chang** | [@jennifertchang](https://github.com/jennifertchang) | Gaussian-process baseline; first coupled slab-ocean runs, Q-flux, Gregory regression and ECS; OLR–SST gradient; TCRE from emulator gradients |
-| **Vishal Rana** | [@vishal-rana-p](https://github.com/vishal-rana-p) | Pattern scaling (scikit-learn and JAX); SPEEDY first runs and CO₂ ERF; ECS and warming patterns; parameter sensitivity; regional gradients; CO₂ pathway optimisation; AI documentation |
-| **Coleman [SURNAME]** | [@ColecamC](https://github.com/ColecamC) | Leaderboard and difference maps; SPEEDY control and noise analysis; Q-flux slab-ocean control and abrupt-CO₂ runs; smoothing switches; emulator stress tests |
+| **Rana Paidi** | [@vishal-rana-p](https://github.com/vishal-rana-p) | Pattern scaling (scikit-learn and JAX); SPEEDY first runs and CO₂ ERF; ECS and warming patterns; parameter sensitivity; regional gradients; CO₂ pathway optimisation; AI documentation |
+| **Coleman Clougherty** | [@ColecamC](https://github.com/ColecamC) | Leaderboard and difference maps; SPEEDY control and noise analysis; Q-flux slab-ocean control and abrupt-CO₂ runs; smoothing switches; emulator stress tests |
 
 ---
 
 ## Development history
-
-- **49 commits from all four members** between 14 October and 2 December 2026, with commits in most weeks as tasks were finished. See the [commit history](https://github.com/vishal-rana-p/dsc180-D03/commits/main) and [contributor graph](https://github.com/vishal-rana-p/dsc180-D03/graphs/contributors).
-- Six changes were merged through **pull requests** ([#1–#6](https://github.com/vishal-rana-p/dsc180-D03/pulls?q=is%3Apr)) from feature branches such as `cheryl-week3`, `cheryl-week4` and `restructure`. Other work was committed directly to `main`.
-- **December 2026 restructure (PR #6):** the original `weekN/<name>/` folders were reorganised into the stage-based layout above. Hard-coded paths in most notebooks and scripts were replaced with `src/paths.py`, and the data needed for re-analysis was committed. The remaining exceptions are listed in [Reproducibility at a glance](#reproducibility-at-a-glance). To see a file's history from before the move, run `git log --follow <file>`.
 
 | Stage | Course week(s) |
 |---|---|
