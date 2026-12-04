@@ -1,6 +1,6 @@
 # Emulating and Differentiating Climate Models: ClimateBench, SPEEDY and JAX
 
-**DSC 180A Capstone, Group D06** · Cheryl Xiang · Jennifer Chang · Rana Paidi · Coleman Clougherty
+**DSC 180A Capstone, Group D06** · Cheryl Xiang · Jennifer Chang · Vishal Rana Paidi · Coleman Clougherty
 
 This project asks how far fast, differentiable models can stand in for a full Earth system model. We work in three layers:
 
@@ -205,7 +205,7 @@ Needs: ClimateBench data.
 
 | Notebook | What it does | Lead |
 |---|---|---|
-| `pattern_scaling.ipynb` | Pattern scaling, plus a JAX re-implementation | Rana |
+| `pattern_scaling.ipynb` | Pattern scaling, plus a JAX re-implementation | Vishal Rana |
 | `gaussian_process.ipynb`, `gaussian_process_alt.ipynb` | Gaussian-process emulator, predictive variance maps | Jennifer |
 | `random_forest.ipynb` | Random forest with randomized hyperparameter search | Cheryl |
 | `cnn_lstm.ipynb` | CNN-LSTM, trained with 5 random seeds | Cheryl |
@@ -219,8 +219,8 @@ The metric is in [`src/metrics.py`](src/metrics.py): spatial, global and total N
 
 | Notebook / script | What it does | Lead |
 |---|---|---|
-| `erf_co2.ipynb` | First SPEEDY runs, a forward-mode (JVP) gradient, and compile and throughput timing on CPU and GPU | Vishal |
-| `erf_co2_task6.ipynb` | Effective radiative forcing at several CO₂ levels (1-year spin-up, then 5-year runs), compared with Myhre et al. (1998) and NorESM2; fast surface response to 4×CO₂ | Vishal |
+| `erf_co2.ipynb` | First SPEEDY runs, a forward-mode (JVP) gradient, and compile and throughput timing on CPU and GPU | Vishal Rana |
+| `erf_co2_task6.ipynb` | Effective radiative forcing at several CO₂ levels (1-year spin-up, then 5-year runs), compared with Myhre et al. (1998) and NorESM2; fast surface response to 4×CO₂ | Vishal Rana |
 | `evaluation_vs_era5_noresm2.ipynb` | SPEEDY control climate vs ERA5 and NorESM2-LM: maps, zonal means, TOA budget | Cheryl |
 | `scripts/run_speedy_control.py` | 30-year SPEEDY control (1 year spin-up + 30) with fixed SST | Coleman |
 | `scripts/month_average.py` | Monthly means of a run | Coleman |
@@ -255,7 +255,7 @@ Read [`docs/slab_ocean_runs.md`](docs/slab_ocean_runs.md) for the setup, results
 | Notebook / script | What it does | Lead |
 |---|---|---|
 | `aquaplanet_and_qflux.ipynb` | First coupled runs (aquaplanet and Earth-like), a first Q-flux and validation run, Gregory regression and ECS from `abrupt_annual.csv` | Jennifer |
-| `ecs_gregory_patterns.ipynb` | ECS two ways, compared with NorESM2-LM and IPCC AR6; warming patterns vs NorESM2 | Rana |
+| `ecs_gregory_patterns.ipynb` | ECS two ways, compared with NorESM2-LM and IPCC AR6; warming patterns vs NorESM2 | Vishal Rana |
 | `scripts/make_qflux.py` | Q-flux from the relaxed-slab spin-up | Coleman |
 | `scripts/check_drift.py` | Control drift: yearly table, time series and map | Coleman |
 | `scripts/run_abrupt_co2.py` | Abrupt N×CO₂ run branched from the control | Coleman |
@@ -268,10 +268,10 @@ Committed outputs: `data/slab_ocean/` and `results/03_slab_ocean_sensitivity/`.
 
 These notebooks run SPEEDY themselves using the boundary files installed with `jcm`. A GPU is recommended.
 
-| Notebook | What it does | Lead | Status |
-|---|---|---|---|
+| Notebook | What it does | Lead |
+|---|---|---|
 | `olr_sst_sensitivity.ipynb` | 60-day spin-up, then the gradient of global-mean OLR with respect to SST, checked against finite differences | Jennifer |
-| `parameter_sensitivity.ipynb.ipynb` | Forward- and reverse-mode sensitivity of land evaporation to soil moisture and atmospheric warming | Vishal |
+| `parameter_sensitivity.ipynb.ipynb` | Forward- and reverse-mode sensitivity of land evaporation to soil moisture and atmospheric warming | Vishal Rana |
 | `smoothing_switches.ipynb` | Smoothing the model's on/off switches to make gradients usable | Coleman |
 
 ### Stage 05: JAX neural-network emulator
@@ -282,7 +282,7 @@ Needs: ClimateBench data. A trained emulator is committed at `results/05_jax_emu
 |---|---|---|
 | `train_emulator.ipynb` | Trains a 5-seed ensemble on 6 scenarios; scores it on SSP2-4.5; saves `emulator.pkl` | Cheryl |
 | `tcre_from_gradients.ipynb` | Warming per 1000 GtCO₂ (TCRE) from the emulator's gradient, compared with IPCC | Jennifer |
-| `regional_warming_gradients.ipynb` | Trains its own copy of the emulator, then the gradients of 2100 warming with respect to the inputs, globally and over South and Southeast Asia | Vishal |
+| `regional_warming_gradients.ipynb` | Trains its own copy of the emulator, then the gradients of 2100 warming with respect to the inputs, globally and over South and Southeast Asia | Vishal Rana |
 | `stress_tests.ipynb` | Runs the emulator on three scenarios outside its training range | Coleman |
 
 When to trust these gradients, and when not: [`docs/emulator_notes.md`](docs/emulator_notes.md).
@@ -294,7 +294,7 @@ Needs: ClimateBench data.
 | Notebook | What it does | Lead |
 |---|---|---|
 | `asia_tas_pr_gradients.ipynb` | Which emissions (CO₂, CH₄, SO₂, BC), and from where, drive warming and heavy rain (`pr90`) over South and Southeast Asia | Cheryl |
-| `optimize_co2_pathway_2K.ipynb.ipynb` | Trains its own copy of the emulator, then finds the smallest change to SSP2-4.5 CO₂ that keeps 2081–2100 warming below 2 K, with checks on whether the result leaves the training range | Vishal |
+| `optimize_co2_pathway_2K.ipynb.ipynb` | Trains its own copy of the emulator, then finds the smallest change to SSP2-4.5 CO₂ that keeps 2081–2100 warming below 2 K, with checks on whether the result leaves the training range | Vishal Rana |
 
 Committed outputs: `results/06_regional_attribution/`.
 
@@ -338,7 +338,7 @@ NRP rules: never run `sleep` in a Job, and keep limits within about 20% of reque
 |---|---|---|
 | **Cheryl Xiang** | [@cheryl-xiang](https://github.com/cheryl-xiang) | Random forest and CNN-LSTM baselines; SPEEDY vs ERA5/NorESM2 evaluation and ERA5 download; JAX emulator training; Asia attribution; NRP jobs; repository restructure and data download script |
 | **Jennifer Chang** | [@jennifertchang](https://github.com/jennifertchang) | Gaussian-process baseline; first coupled slab-ocean runs, Q-flux, Gregory regression and ECS; OLR–SST gradient; TCRE from emulator gradients |
-| **Rana Paidi** | [@vishal-rana-p](https://github.com/vishal-rana-p) | Pattern scaling (scikit-learn and JAX); SPEEDY first runs and CO₂ ERF; ECS and warming patterns; parameter sensitivity; regional gradients; CO₂ pathway optimisation; AI documentation |
+| **Vishal Rana Paidi** | [@vishal-rana-p](https://github.com/vishal-rana-p) | Pattern scaling (scikit-learn and JAX); SPEEDY first runs and CO₂ ERF; ECS and warming patterns; parameter sensitivity; regional gradients; CO₂ pathway optimisation; AI documentation |
 | **Coleman Clougherty** | [@ColecamC](https://github.com/ColecamC) | Leaderboard and difference maps; SPEEDY control and noise analysis; Q-flux slab-ocean control and abrupt-CO₂ runs; smoothing switches; emulator stress tests |
 
 ---
