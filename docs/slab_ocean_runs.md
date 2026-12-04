@@ -7,6 +7,20 @@ A 30-year coupled control in JEM (`climate-analytics-lab/jax-esm`): the same SPE
 - **TOA net is +6.2 W/m², steady.** Your week-4 fixed-SST control has the same value; it is the atmosphere model's own imbalance, which the Q-flux removes. So measure ΔN against the control's 6.2, not against 0.
 - **Regional SST bias** is mostly within ±1 K. It is largest (1–2 K) in western boundary currents and upwelling zones (`drift_map.png`).
 
+## Regenerating the raw runs
+
+The Q-flux (`qflux_t30.nc`), control checkpoint and run summaries are committed in
+`data/slab_ocean/`, so these steps are only needed to rebuild them from scratch (~40 model years, GPU):
+
+1. `bash scripts/run_slab_spinup.sh relax`: 10-year relaxed-slab spin-up → `runs/earth-relax/`
+2. `python scripts/make_qflux.py`: Q-flux from the spin-up → `data/slab_ocean/qflux_t30.nc`
+3. `bash scripts/run_slab_spinup.sh control`: 30-year Q-flux control → `runs/earth-qflux-v2/`
+4. `python scripts/run_abrupt_co2.py 2 --years 40` (and `4 --years 60`): abrupt CO₂ runs
+
+The commands in `run_slab_spinup.sh` were reconstructed from JEM's configuration files
+(jax-esm commit 2ae7a1be) and the settings above; they have not yet been checked against
+the original runs' saved options.
+
 ## Data (`data/`)
 | File | What it is |
 |---|---|

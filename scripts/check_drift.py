@@ -30,6 +30,8 @@ BC = str(jcm_bc_dir()) + "/"
 HERE = Path(__file__).parent
 T_FREEZE = 271.35
 TREND_YEARS = 20          # trend fitted over the last 20 complete years
+OUT = REPO / "results" / "03_slab_ocean_sensitivity"
+OUT.mkdir(parents=True, exist_ok=True)
 
 clim = xr.open_dataset(BC + "forcing.nc")["sst"].clip(min=T_FREEZE).values    # (lon, lat, 12)
 ocean = xr.open_dataset(BC + "terrain.nc")["lsm"].values < 0.5                  # (lon, lat)
@@ -107,7 +109,7 @@ axes[1].set_ylabel("TOA net down (W m$^{-2}$)")
 axes[1].set_xlabel("model year")
 fig.suptitle("Q-flux slab control: annual-mean drift")
 fig.tight_layout()
-fig.savefig(HERE / "drift_timeseries.png", dpi=150)
+fig.savefig(OUT / "drift_timeseries.png", dpi=150)
 
 last10 = ocn.time.dt.year.values >= int(yearly.year[-1]) - 9
 mean_bias = np.where(ocean, bias[last10].mean(axis=0), np.nan)
@@ -118,5 +120,5 @@ ax.set_title(f"SST bias vs week-4 climatology, mean of last 10 years")
 ax.set_xlabel("longitude")
 ax.set_ylabel("latitude")
 fig.tight_layout()
-fig.savefig(HERE / "drift_map.png", dpi=150)
-print(f"\nwrote {HERE / 'drift_timeseries.png'} and {HERE / 'drift_map.png'}")
+fig.savefig(OUT / "drift_map.png", dpi=150)
+print(f"\nwrote {OUT / 'drift_timeseries.png'} and {OUT / 'drift_map.png'}")

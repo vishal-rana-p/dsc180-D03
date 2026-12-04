@@ -28,7 +28,8 @@ from src.paths import REPO, RUNS_ROOT, RESULTS, DATA_ROOT, jcm_bc_dir, jcm_sourc
 from pathlib import Path
 
 RUNS = RUNS_ROOT
-OUT = Path(__file__).parent / "data"
+OUT = REPO / "data" / "slab_ocean"
+OUT.mkdir(parents=True, exist_ok=True)
 EQ_YEARS = 10          # equilibrium = mean of each run's last 10 years
 
 ATM = ["surface_flux.t0", "shortwave_rad.ftop", "longwave_rad.ftop",

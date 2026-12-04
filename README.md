@@ -12,7 +12,6 @@ This project asks how far fast, differentiable models can stand in for a full Ea
 
 ## Table of contents
 
-- [Reproducibility at a glance](#reproducibility-at-a-glance)
 - [Quick start](#quick-start)
 - [How the pieces fit together](#how-the-pieces-fit-together)
 - [Repository layout](#repository-layout)
@@ -26,30 +25,6 @@ This project asks how far fast, differentiable models can stand in for a full Ea
 - [Development history](#development-history)
 - [Known limitations](#known-limitations)
 - [AI and human contributions](#ai-and-human-contributions)
-
----
-
-## Reproducibility at a glance
-
-This section is an honest summary of what a fresh clone can and cannot do today. 
-
-- **All results are committed.** Predictions, scores, figures, trained emulators, and the summaries of our long model runs are in `results/` and `data/`. Every notebook is saved with its outputs, so you can read every result without running anything.
-- **Most notebooks read and write through [`src/paths.py`](src/paths.py)** and should run from a fresh clone once ClimateBench is downloaded. Each stage table below marks every notebook or script that does not.
-- **Raw climate-model output is not in git** (1.7–3.6 GB per run). Some of the runs it came from can be regenerated with scripts in this repo. Others were started directly with JEM commands that are not recorded here (see stage 03).
-
-**Notebooks and scripts with known issues**
-
-| File | Issue |
-|---|---|
-| `01/gaussian_process.ipynb`, `01/gaussian_process_alt.ipynb` | Open ClimateBench files as `data/inputs_{e}.nc`, relative to the folder Jupyter runs in, instead of using `DATA_ROOT`. They will not find the downloaded data. |
-| `01/pattern_scaling.ipynb` | The third code cell still sets `data_path = "F:\\Local Data\\ClimateBench\\"` (left over from a personal machine). The fifth code cell calls `load_inputs` before the sixth cell defines it, so **Run All** stops there. Running the sixth cell first works around this. |
-| `02/evaluation_vs_era5_noresm2.ipynb` | Reads raw SPEEDY output from `runs/jcm_runs/control/speedy-t31_monthly_*.nc`. No script in this repo writes files with that name, so the notebook cannot be rerun from a clone. Its committed outputs and the climatologies in `data/speedy_evaluation/` are available. |
-| `03/aquaplanet_and_qflux.ipynb` | Launches JEM runs and reads their output from `runs/qflux_test/` and `runs/qflux_gen/`. The command that produced the 5-year relaxation run in `runs/qflux_gen/` is not in the notebook. |
-| `scripts/analyze_abrupt_co2.py` | Reads `scripts/data/control_summary.nc`, which does not exist (the file is in `data/slab_ocean/`). |
-| `scripts/check_drift.py`, `scripts/make_abrupt_summary.py` | Write their output next to the script (`scripts/` and `scripts/data/`), not to `results/` and `data/slab_ocean/`. |
-| `scripts/make_qflux.py`, `scripts/check_drift.py`, `scripts/run_abrupt_co2.py` | Need JEM runs in `runs/earth-relax/` and `runs/earth-qflux-v2/` (the relaxed-slab spin-up and the 30-year Q-flux control). The commands that produced them are not in this repo. |
-| Some notebooks | Write figures into the folder Jupyter runs in instead of `results/`: `gaussian_process*.ipynb` (`gp_results/`), `scoring_all_models.ipynb`, `erf_co2_task6.ipynb` (`output/erf/`), `evaluation_vs_era5_noresm2.ipynb` (`figures/`), `olr_sst_sensitivity.ipynb`, `stress_tests.ipynb`. |
-| Several notebooks | Saved cell outputs (warnings and tracebacks) still show paths from our own machines, such as `/home/vpaidi/...` and `/home/jtc006/...`. These are records of past runs, not paths the code uses. |
 
 ---
 

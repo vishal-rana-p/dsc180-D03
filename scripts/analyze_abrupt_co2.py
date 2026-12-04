@@ -31,7 +31,7 @@ from pathlib import Path
 
 RUNS = RUNS_ROOT
 HERE = Path(__file__).parent
-CONTROL = xr.open_dataset(HERE / "data" / "control_summary.nc")
+CONTROL = xr.open_dataset(REPO / "data" / "slab_ocean" / "control_summary.nc")
 BASE_YEARS = slice(2010, 2029)      # equilibrated control
 EQ_YEARS = 10                       # "equilibrium" = mean of each run's last 10 years
 
